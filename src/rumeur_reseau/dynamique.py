@@ -3,7 +3,7 @@ import numpy as np
 
 
 
-def simuler(A, p_transmission, p_saturation, p_oubli, source, pas_max, trace = False):
+def simuler(A, p_transmission, p_saturation, source, pas_max, trace = False):
     assert pas_max > 0, "pas_max doit être supérieur à 0"
     tableau = None 
     n = A.shape[0]
@@ -30,9 +30,7 @@ def simuler(A, p_transmission, p_saturation, p_oubli, source, pas_max, trace = F
                         deja_entendu[v] = True
             if np.random.rand() < p_saturation: 
                 etats[i] = 2
-        for p in np.where(etats == 2)[0]:
-            if np.random.rand() < p_oubli:
-                etats[p] = 0
+
         if trace : 
             tableau[pas + 1] = etats
         pas += 1
