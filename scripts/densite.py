@@ -23,7 +23,7 @@ def experience(q,p_trans):
     for i in range(len(q)):
         for j in range(s):
             G = erdos_renyi(n,q[i])
-            resultat = simuler(G,p_trans,p_sat,None,pas_max,trace=False)
+            resultat = simuler(G,p_trans,p_sat,0.0,None,pas_max,trace=False)
             T[i,j] = resultat[0]/n
 
         print(p_trans,i+1,len(q))

@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 
 
-def simuler(A, p_transmission, p_saturation, source, pas_max, trace = False):
+def simuler(A, p_transmission, p_saturation, p_oubli, source, pas_max, trace = False):
     assert pas_max > 0, "pas_max doit être supérieur à 0"
     tableau = None 
     n = A.shape[0]
@@ -30,6 +30,9 @@ def simuler(A, p_transmission, p_saturation, source, pas_max, trace = False):
                         deja_entendu[v] = True
             if np.random.rand() < p_saturation: # saturation du propagateur
                 etats[i] = 2
+        for p in np.where(etats == 2)[0]: # pour chaque propagateur saturé
+            if np.random.rand() < p_oubli: # oubli de la rumeur
+                etats[p] = 0
         if trace : 
             tableau[pas] = etats
         pas += 1
