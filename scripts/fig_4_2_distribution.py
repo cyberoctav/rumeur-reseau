@@ -46,4 +46,4 @@ def distribution(A, nom, p_transmission):
 
 
 distribution(erdos_renyi(n, p / n), "er", 0.6)
-tailles = distribution(linear_graph(n), "ligne", 0.6)
+distribution(linear_graph(n), "ligne", 0.6)
