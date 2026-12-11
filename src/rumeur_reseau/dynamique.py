@@ -18,23 +18,23 @@ def simuler(A, p_transmission, p_saturation, source, pas_max, trace = False):
         tableau = np.zeros((pas_max+1,n))
         tableau[0] = etats
     for j in range(pas_max):
-        propagateur = np.where(etats == 1)[0] # récupère un tableau des indices des propagateurs
+        propagateur = np.where(etats == 1)[0] 
         if propagateur.size == 0 :
             break
         for i in propagateur:
-            voisins = A[i].indices # récupère un tableau des indices des voisins du propagateur i
+            voisins = A.indices[A.indptr[i]:A.indptr[i + 1]] 
             for v in voisins:
-                if etats[v] == 0: # si le voisin est ignorant
-                    if np.random.rand() < p_transmission: # transmission de la rumeur
+                if etats[v] == 0: 
+                    if np.random.rand() < p_transmission: 
                         etats[v] = 1
                         deja_entendu[v] = True
-            if np.random.rand() < p_saturation: # saturation du propagateur
+            if np.random.rand() < p_saturation: 
                 etats[i] = 2
         if trace : 
-            tableau[pas] = etats
+            tableau[pas + 1] = etats
         pas += 1
 
-    return int(deja_entendu.sum()), pas, (propagateur.size == 0), etats, tableau 
+    return int(deja_entendu.sum()), pas, (propagateur.size == 0), etats, tableau[:pas + 1] if tableau is not None else None
 
 def simuler_oubli(A, p_transmission, p_saturation, p_oubli, source, pas_max, trace):
     assert pas_max > 0, "pas_max doit être supérieur à 0"
@@ -51,26 +51,27 @@ def simuler_oubli(A, p_transmission, p_saturation, p_oubli, source, pas_max, tra
         tableau = np.zeros((pas_max+1,n))
         tableau[0] = etats
     for j in range(pas_max):
-        propagateur = np.where(etats == 1)[0] # récupère un tableau des indices des propagateurs
+        propagateur = np.where(etats == 1)[0] 
         if propagateur.size == 0 :
             break
         for i in propagateur:
-            voisins = A[i].indices # récupère un tableau des indices des voisins du propagateur i
+            voisins = A.indices[A.indptr[i]:A.indptr[i + 1]] 
             for v in voisins:
-                if etats[v] == 0: # si le voisin est ignorant
-                    if np.random.rand() < p_transmission: # transmission de la rumeur
+                if etats[v] == 0: 
+                    if np.random.rand() < p_transmission:
                         etats[v] = 1
                         deja_entendu[v] = True
-            if np.random.rand() < p_saturation: # saturation du propagateur
+            if np.random.rand() < p_saturation:
                 etats[i] = 2
-        for p in np.where(etats == 2)[0]: # pour chaque propagateur saturé
-            if np.random.rand() < p_oubli: # oubli de la rumeur
+        for p in np.where(etats == 2)[0]: 
+            if np.random.rand() < p_oubli: 
                 etats[p] = 0
         if trace : 
-            tableau[pas] = etats
+            tableau[pas + 1] = etats
         pas += 1
 
-    return int(deja_entendu.sum()), pas, (propagateur.size == 0), etats, tableau 
+    
+    return int(deja_entendu.sum()), pas, (propagateur.size == 0), etats, tableau[:pas + 1] if tableau is not None else None
 
 
 def simuler_dementi(A, p_transmission, p_saturation, p_oubli, p_dementi, p_saturation_dementi, source, source_dementi, pas_max, trace):
@@ -90,39 +91,41 @@ def simuler_dementi(A, p_transmission, p_saturation, p_oubli, p_dementi, p_satur
     deja_dementi = np.zeros(n)
     deja_dementi[source_dementi]=True
     etats[source_dementi] = 3
-    pas = 1
+    pas = 0
     if trace :
         tableau = np.zeros((pas_max+1,n))
         tableau[0] = etats
     for j in range(pas_max):
-        propagateur = np.where(etats == 1)[0] # récupère un tableau des indices des propagateurs
-        if propagateur.size == 0 :
-            break
+        propagateur = np.where(etats == 1)[0]
+        if propagateur.size == 0 and np.where(etats == 3)[0].size == 0 :
+            break   
         for i in propagateur:
-            voisins = A[i].indices # récupère un tableau des indices des voisins du propagateur i
+            voisins = A.indices[A.indptr[i]:A.indptr[i + 1]] 
             for v in voisins:
-                if etats[v] == 0: # si le voisin est ignorant
-                    if np.random.rand() < p_transmission: # transmission de la rumeur
+                if etats[v] == 0: 
+                    if np.random.rand() < p_transmission: 
                         etats[v] = 1
                         deja_entendu[v] = True
-            if np.random.rand() < p_saturation: # saturation du propagateur
+            if np.random.rand() < p_saturation: 
                 etats[i] = 2
         sature = np.where(etats == 2)[0]
-        for p in sature: # pour chaque propagateur saturé
-            if np.random.rand() < p_oubli: # oubli de la rumeur
+        for p in sature: 
+            if np.random.rand() < p_oubli: 
                 etats[p] = 0
         dementi = np.where(etats == 3)[0]
         for k in dementi: 
-            voisins = A[k].indices 
+            voisins = A.indices[A.indptr[k]:A.indptr[k + 1]] 
             for v in voisins :
                 if etats[v] == 0 :
                     if np.random.rand() < p_dementi : 
                         etats[v] = 3
-            if np.random.rand() < p_saturation_dementi: # saturation du dementeur
+                        deja_dementi[v] = True
+            if np.random.rand() < p_saturation_dementi: 
                 etats[k] = 4
 
         if trace : 
-            tableau[pas] = etats
+            tableau[pas + 1] = etats
         pas += 1
     
-    return int(deja_entendu.sum()), int(deja_dementi.sum()), pas, (propagateur.size == 0), etats, tableau[:pas] 
+    
+    return int(deja_entendu.sum()), int(deja_dementi.sum()), pas, (propagateur.size == 0), etats, tableau[:pas + 1] if tableau is not None else None
