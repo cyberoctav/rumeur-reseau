@@ -14,7 +14,7 @@ p_transmission = 0.3
 p_saturation = 0.2
 pas_max = 200
 nb_simulations = 200
-seuil = 10                  
+seuil = 50              
 p_oubli = [0.0, 0.1, 0.3]
 couleur = ["tab:blue", "tab:orange", "tab:red"]
 
@@ -45,19 +45,23 @@ def trajectoires(A, p_oubli):
     taille = tailles[tailles >= seuil].mean() if (tailles >= seuil).any() else 0
     tronquees = 100 * tronquees / nb_simulations
     nb_gardees = len(gardees)
-    return np.mean(gardees, axis=0), extinction, taille, tronquees, nb_gardees
+    estimateur_var = np.sum((gardees - np.mean(gardees, axis=0)) ** 2, axis=0) / (len(gardees) - 1)
+    demi = 1.96 * np.sqrt(estimateur_var / len(gardees))
+    return np.mean(gardees, axis=0), extinction, taille, tronquees, nb_gardees, demi
 
 
 
 A = erdos_renyi(n, p / n)
 fig, ax = plt.subplots(figsize=(6, 4))
 for p_oubli, couleur in zip(p_oubli, couleur):
-    moyenne, extinction, taille, tronquees, nb_gardees = trajectoires(A, p_oubli)
+    moyenne, extinction, taille, tronquees, nb_gardees, demi = trajectoires(A, p_oubli)
     print(f"proba oubli : {p_oubli}")
     print(f"extinction: {extinction} %")
     print(f"taille finale moyenne : {taille}")
     print(f"troncature : {tronquees} %")
     print(f"nb de trajectoires gardées : {nb_gardees}")
+    print(f"demi largeur maximum : {demi.max()}")
+    print(f"demi largeur pas: {demi.argmax()}")
     ax.plot(moyenne, color=couleur, label=f"$p_{{\\mathrm{{oubli}}}} = {p_oubli}$".replace(".", "{,}"))
 
 ax.set_xlabel("pas")
