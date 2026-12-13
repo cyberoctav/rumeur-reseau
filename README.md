@@ -3,7 +3,7 @@
 ## Pour Régénérer les figures du rapport
 
 
-| Script | Contenu |
+| Script |
 |---|---|
 | `scripts/fig_4_1_propagation.py` |
 | `scripts/fig_4_2_distribution.py` |
