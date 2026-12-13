@@ -3,13 +3,12 @@
 ## Pour Régénérer les figures du rapport
 
 
-| Script |
-|---|---|
-| `scripts/fig_4_1_propagation.py` |
-| `scripts/fig_4_2_distribution.py` |
-| `scripts/fig_4_3_densite.py` |
-| `scripts/fig_5_1_oubli.py` |
-| `scripts/fig_5_2_visualisation.py` |
+Script :
+`scripts/fig_4_1_propagation.py` 
+`scripts/fig_4_2_distribution.py`
+`scripts/fig_4_3_densite.py`
+`scripts/fig_5_1_oubli.py`
+`scripts/fig_5_2_visualisation.py`
 
 ```bash
 uv run python scripts/fig_5_1_oubli.py
