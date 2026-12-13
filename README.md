@@ -1,5 +1,19 @@
 # Etude de la propagation d'une rumeur sur un réseau
 
+## Pour Régénérer les figures du rapport
+
+
+| Script | Contenu |
+|---|---|
+| `scripts/fig_4_1_propagation.py` |
+| `scripts/fig_4_2_distribution.py` |
+| `scripts/fig_4_3_densite.py` |
+| `scripts/fig_5_1_oubli.py` |
+| `scripts/fig_5_2_visualisation.py` |
+
+```bash
+uv run python scripts/fig_5_1_oubli.py
+```
 ## Premiere installation
 
 ### installer uv :
